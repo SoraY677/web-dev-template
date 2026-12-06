@@ -6,3 +6,9 @@ pre-commit:
     format:
       glob: '*.md'
       run: docker compose exec -T app npx prettier --check {staged_files}
+
+pre-push:
+  scripts:
+    branch-protection.sh:
+      runner: bash
+      use_stdin: true
