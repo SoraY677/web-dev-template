@@ -35,6 +35,12 @@
     "description": "画像 (resources フォルダ)",
     "body": ["![$1]($2)"]
   },
+  "Details": {
+    "scope": "markdown",
+    "prefix": "/details",
+    "description": "折りたたみ",
+    "body": ["<details>", "", "<summary>${1}</summary>", "", "$2", "", "</details>", "$0"]
+  },
   "Alert": {
     "scope": "markdown",
     "prefix": "/alert",
