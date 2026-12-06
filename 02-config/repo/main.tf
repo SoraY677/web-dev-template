@@ -71,3 +71,4 @@ resource "github_repository_vulnerability_alerts" "this" {
 
 # 以下は別対応
 # - Projectsの作成
+# - issue-typeの作成
