@@ -71,6 +71,17 @@ const createDateFields = (owner: string, projectNumber: number, names: string[])
   }
 };
 
+// Viewの表示フィールドを、名前の指定順に並べ替える
+const orderVisibleFields = (owner: string, projectNumber: number, viewId: string, names: string[]) => {
+  const fields = (JSON.parse(gh(['project', 'field-list', String(projectNumber), '--owner', owner, '--format', 'json'])) as {fields: {id: string; name: string}[]}).fields;
+  const ids = names.flatMap((n) => fields.filter((f) => f.name === n).map((f) => f.id));
+  gh([
+    'api', 'graphql', '-f', `v=${viewId}`,
+    ...ids.flatMap((id, i) => ['-f', `f${i}=${id}`]),
+    '-f', `query=mutation($v:ID!${ids.map((_, i) => `,$f${i}:ID!`).join('')}){updateProjectV2View(input:{viewId:$v,configuration:{visibleFieldIds:[${ids.map((_, i) => `$f${i}`).join(',')}]}}){projectV2View{name}}}`,
+  ]);
+};
+
 // Viewを追加する（ghコマンドにView作成がないためREST APIを使う）
 const createView = (owner: string, projectNumber: number, name: string, layout: 'table' | 'board' | 'roadmap', filter?: string, visibleFields?: string[]) => {
   try {
@@ -85,11 +96,15 @@ const createView = (owner: string, projectNumber: number, name: string, layout: 
         // 指定した並び順を保つ
         .sort((a, b) => visibleFields.indexOf(a.name) - visibleFields.indexOf(b.name))
         .map((f) => f.id);
-    gh([
+    const created = JSON.parse(gh([
       'api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', `layout=${layout}`,
       ...(filter === undefined ? [] : ['-f', `filter=${filter}`]),
       ...fieldIds.flatMap((id) => ['-F', `visible_fields[]=${id}`]),
-    ]);
+    ])) as {node_id: string};
+    // 作成APIでは並び順が反映されないため、GraphQLで指定順に並べ直す
+    if (visibleFields !== undefined) {
+      orderVisibleFields(owner, projectNumber, created.node_id, visibleFields);
+    }
     console.log(`created view: ${name} (${layout})`);
   } catch {
     console.warn(`failed to create view: ${name}. create it manually. continue...`);
