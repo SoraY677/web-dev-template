@@ -9,6 +9,37 @@ const findProject = (owner: string, title: string) => {
   return projects.find((p) => p.title === title);
 };
 
+// 最初から存在するデフォルトのViewの名前を変更する（GraphQLのみ対応）
+const renameDefaultView = (owner: string, projectNumber: number, name: string) => {
+  try {
+    const json = gh([
+      'api', 'graphql', '-f', 'o=' + owner, '-F', `n=${projectNumber}`,
+      '-f', 'query=query($o:String!,$n:Int!){repositoryOwner(login:$o){... on ProjectV2Owner{projectV2(number:$n){views(first:1){nodes{id}}}}}}',
+      '--jq', '.data.repositoryOwner.projectV2.views.nodes[0].id',
+    ]);
+    gh([
+      'api', 'graphql', '-f', `v=${json.trim()}`, '-f', `n=${name}`,
+      '-f', 'query=mutation($v:ID!,$n:String!){updateProjectV2View(input:{viewId:$v,name:$n}){projectV2View{name}}}',
+    ]);
+    console.log(`renamed default view: ${name}`);
+  } catch {
+    console.warn('failed to rename default view. rename it manually. continue...');
+  }
+};
+
+// ロードマップ形式のViewを追加する（ghコマンドにView作成がないためREST APIを使う）
+const createRoadmapView = (owner: string, projectNumber: number, name: string) => {
+  try {
+    const {type} = JSON.parse(gh(['api', `users/${owner}`])) as {type: string};
+    // 組織と個人でパスが変わる
+    const base = type === 'Organization' ? `orgs/${owner}` : `users/${owner}`;
+    gh(['api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', 'layout=roadmap']);
+    console.log(`created view: ${name} (roadmap)`);
+  } catch {
+    console.warn('failed to create roadmap view. create it manually. continue...');
+  }
+};
+
 // Projectを作成し、リポジトリに紐づける（同名のProjectがあれば作成はスキップ）
 export const createProject = (owner: string, repository: string) => {
   const title = `[KANBAN] ${repository}`;
@@ -20,6 +51,9 @@ export const createProject = (owner: string, repository: string) => {
     const json = gh(['project', 'create', '--owner', owner, '--title', title, '--format', 'json']);
     project = JSON.parse(json) as Project;
     console.log(`created: ${project.url}`);
+    // 重複を避けるため、新規作成時のみViewを追加する
+    renameDefaultView(owner, project.number, '開発タスク');
+    createRoadmapView(owner, project.number, 'ビジネスロードマップ');
   }
 
   // 紐づけないとリポジトリのProjectsタブに出てこない
