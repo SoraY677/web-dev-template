@@ -28,16 +28,16 @@ const renameDefaultView = (owner: string, projectNumber: number, name: string, f
   }
 };
 
-// ロードマップ形式のViewを追加する（ghコマンドにView作成がないためREST APIを使う）
-const createRoadmapView = (owner: string, projectNumber: number, name: string, filter?: string) => {
+// Viewを追加する（ghコマンドにView作成がないためREST APIを使う）
+const createView = (owner: string, projectNumber: number, name: string, layout: 'table' | 'board' | 'roadmap', filter?: string) => {
   try {
     const {type} = JSON.parse(gh(['api', `users/${owner}`])) as {type: string};
     // 組織と個人でパスが変わる
     const base = type === 'Organization' ? `orgs/${owner}` : `users/${owner}`;
-    gh(['api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', 'layout=roadmap', ...(filter === undefined ? [] : ['-f', `filter=${filter}`])]);
-    console.log(`created view: ${name} (roadmap)`);
+    gh(['api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', `layout=${layout}`, ...(filter === undefined ? [] : ['-f', `filter=${filter}`])]);
+    console.log(`created view: ${name} (${layout})`);
   } catch {
-    console.warn('failed to create roadmap view. create it manually. continue...');
+    console.warn(`failed to create view: ${name}. create it manually. continue...`);
   }
 };
 
@@ -54,7 +54,8 @@ export const createProject = (owner: string, repository: string) => {
     console.log(`created: ${project.url}`);
     // 重複を避けるため、新規作成時のみViewを追加する
     renameDefaultView(owner, project.number, '開発タスク');
-    createRoadmapView(owner, project.number, 'ビジネスロードマップ');
+    createView(owner, project.number, 'ビジネスロードマップ', 'roadmap');
+    createView(owner, project.number, '全体', 'table');
   }
 
   // 紐づけないとリポジトリのProjectsタブに出てこない
