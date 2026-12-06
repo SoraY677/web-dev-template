@@ -2,7 +2,7 @@
 name: ✨ Feature issue
 about: 機能追加・改善のイシューテンプレート
 labels: ✨feature
-assignees: ''
+assignees: ""
 ---
 
 ## 概要
