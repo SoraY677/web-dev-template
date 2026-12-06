@@ -4,7 +4,7 @@
 
 # 保護対象ブランチ(globパターン可)
 PROTECTED_BRANCHES=(
-  "chore/lefthook-main-branch-push-ban"
+  "develop"
   "release/*"
 )
 
