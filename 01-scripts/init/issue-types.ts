@@ -3,9 +3,9 @@ import {gh} from '../utils/gh.js';
 type IssueTypeColor = 'GRAY' | 'BLUE' | 'GREEN' | 'YELLOW' | 'ORANGE' | 'RED' | 'PINK' | 'PURPLE';
 
 const ISSUE_TYPES: {name: string; color: IssueTypeColor}[] = [
-  {name: '新機能', color: 'BLUE'},
-  {name: 'バグ', color: 'RED'},
-  {name: '整備', color: 'PURPLE'},
+  {name: '✨新機能', color: 'BLUE'},
+  {name: '🦟バグ', color: 'RED'},
+  {name: '🧰整備', color: 'PURPLE'},
 ];
 
 type IssueType = {id: string; name: string; color: IssueTypeColor};
