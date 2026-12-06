@@ -1,5 +1,8 @@
 pre-commit:
   commands:
     lint:
-      glob: '*.ts'
+      glob: '*.{ts,md}'
       run: docker compose exec -T app npx eslint {staged_files}
+    format:
+      glob: '*.md'
+      run: docker compose exec -T app npx prettier --check {staged_files}
