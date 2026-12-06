@@ -53,8 +53,9 @@ export const createProject = (owner: string, repository: string) => {
     project = JSON.parse(json) as Project;
     console.log(`created: ${project.url}`);
     // 重複を避けるため、新規作成時のみViewを追加する
-    renameDefaultView(owner, project.number, '開発タスク');
-    createView(owner, project.number, 'ビジネスロードマップ', 'roadmap');
+    // ラベル名はmain.tfのgithub_issue_labelsと揃える（カンマ区切りはOR）
+    renameDefaultView(owner, project.number, '開発タスク', 'label:"⚙️開発","🎨デザイン"');
+    createView(owner, project.number, 'ビジネスロードマップ', 'roadmap', 'label:"📊ビジネス"');
     createView(owner, project.number, '全体', 'table');
   }
 
