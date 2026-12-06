@@ -1,7 +1,7 @@
 ---
 title: ビジネスプラン
 about: ビジネスプランに関する整理・提案用の資料
-tag: biz
+tag: ビジネス
 ---
 
 <div align=center>
