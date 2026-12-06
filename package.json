@@ -17,8 +17,12 @@
     "test:server": "npm run test --prefix 30-server",
     "test:infra": "npm run test --prefix 40-infra",
     "test:db": "npm run test --prefix 90-db",
-    "lint": "eslint \"**/*\"",
-    "lint:fix": "eslint --fix \"**/*\""
+    "check": "run-p check:*",
+    "check:linter": "eslint \"**/*\"",
+    "check:formatter":  "prettier --check \"**/*.md\"",
+    "fix": "run-s fix:*",
+    "fix:linter": "eslint --fix \"**/*\"",
+    "fix:formatter": "prettier --write \"**/*.md\""
   },
   "workspaces": [
     "00-doc",
@@ -34,12 +38,14 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@eslint/markdown": "^9.0.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@typescript-eslint/parser": "^8.72.1",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-import": "^2.32.0",
     "globals": "^17.14.0",
+    "prettier": "^3.10.1",
     "typescript-eslint": "^8.72.1"
   }
 }

@@ -2,7 +2,7 @@
 name: 🦟 Bug issue
 about: 不具合報告のイシューテンプレート
 labels: 🦟bug
-assignees: ''
+assignees: ""
 ---
 
 ## 概要

@@ -6,16 +6,19 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import importPlugin from 'eslint-plugin-import'
 import prettierConfig from 'eslint-config-prettier'
+import markdown from '@eslint/markdown'
 
 
 export default defineConfig([
-  eslint.configs.recommended,
-  tseslint.configs.recommended,
-  stylisticPlugin.configs.recommended,
-  prettierConfig,
   /* TypeScript */
   {
     files: ['**/*.ts'],
+    extends: [
+      eslint.configs.recommended,
+      tseslint.configs.recommended,
+      stylisticPlugin.configs.recommended,
+      prettierConfig,
+    ],
     plugins: {
       '@stylistic': stylisticPlugin,
       'import': importPlugin,
@@ -77,6 +80,17 @@ export default defineConfig([
           disallowTypeAnnotations: false,
         },
       ],
+    },
+  },
+  /* Markdown */
+  {
+    files: ['**/*.md'],
+    plugins: { markdown },
+    language: 'markdown/gfm',
+    extends: ['markdown/recommended'],
+    rules: {
+      // GitHub Alerts (> [!NOTE]) や [xxx] 形式のテンプレート記法が誤検知されるため無効化
+      'markdown/no-missing-label-refs': 'off',
     },
   },
   globalIgnores([

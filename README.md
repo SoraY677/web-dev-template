@@ -34,8 +34,6 @@ mise init
 
 </details>
 
-
-
 #### ローカルサーバ起動
 
 ```sh
@@ -80,9 +78,9 @@ mise run test:arg <target-directory>
 
 ## ローカルURL
 
-|画面名称|URL|
-|:---:|:----|
-|DBテーブル管理画面|https://local.drizzle.studio/|
+|      画面名称      | URL                           |
+| :----------------: | :---------------------------- |
+| DBテーブル管理画面 | https://local.drizzle.studio/ |
 
 ## リリース手順
 
