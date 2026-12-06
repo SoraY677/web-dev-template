@@ -15,21 +15,23 @@ resource "github_issue_labels" "this" {
   repository = var.github_repository
 
   label {
-    name        = "✨feature"
-    color       = "0e8a16"
-    description = "新機能"
+    name  = "📊ビジネス"
+    color = "0094c8"
   }
 
   label {
-    name        = "🦟bug"
-    color       = "d93f0b"
-    description = "バグ"
+    name  = "⚙️開発"
+    color = "00a381"
   }
 
   label {
-    name        = "🧰chore"
-    color       = "1d76db"
-    description = "設定変更・依存更新など"
+    name  = "🎨デザイン"
+    color = "9d5b8b"
+  }
+
+  label {
+    name  = "📝その他"
+    color = "fef4f4"
   }
 }
 
@@ -41,19 +43,19 @@ resource "github_branch_default" "this" {
 resource "github_repository" "this" {
   name = var.github_repository
 
-  has_wiki               = false
-  has_issues             = true
-  has_discussions        = true
-  has_projects           = true
+  has_wiki        = false
+  has_issues      = true
+  has_discussions = true
+  has_projects    = true
 
-  allow_merge_commit = false
-  allow_squash_merge = true
-  allow_rebase_merge = false
-  squash_merge_commit_title = "PR_TITLE"
+  allow_merge_commit          = false
+  allow_squash_merge          = true
+  allow_rebase_merge          = false
+  squash_merge_commit_title   = "PR_TITLE"
   squash_merge_commit_message = "BLANK"
 
-  allow_auto_merge = true
-  allow_update_branch = true
+  allow_auto_merge       = true
+  allow_update_branch    = true
   delete_branch_on_merge = true
 
   lifecycle {
