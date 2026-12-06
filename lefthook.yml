@@ -1,14 +1,15 @@
-pre-commit:
-  commands:
-    lint:
-      glob: '*.{ts,md}'
-      run: docker compose exec -T app npx eslint {staged_files}
-    format:
-      glob: '*.md'
-      run: docker compose exec -T app npx prettier --check {staged_files}
-
 pre-push:
-  scripts:
-    branch-protection.sh:
-      runner: bash
+  piped: true
+  commands:
+    branch-protection:
+      priority: 1
+      run: bash .lefthook/pre-push/branch-protection.sh
       use_stdin: true
+    lint:
+      priority: 2
+      glob: '*.{ts,md}'
+      run: docker compose exec -T app npx eslint {push_files}
+    format:
+      priority: 3
+      glob: '*.md'
+      run: docker compose exec -T app npx prettier --check {push_files}

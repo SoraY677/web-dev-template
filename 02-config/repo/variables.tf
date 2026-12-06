@@ -5,5 +5,5 @@ variable "github_owner" {
 
 variable "github_repository" {
   type        = string
-  description = "ラベルを管理する対象のリポジトリ名"
+  description = "リポジトリ名"
 }

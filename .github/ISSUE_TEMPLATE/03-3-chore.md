@@ -1,7 +1,8 @@
 ---
-name: 🦟 Bug issue
-about: 不具合報告のイシューテンプレート
-labels: 🦟bug
+name: 🧰整備
+about: ユーザ影響のある機能以外に関する整備のイシューテンプレート
+type: 🧰整備
+labels: ⚙️開発
 assignees: ""
 ---
 

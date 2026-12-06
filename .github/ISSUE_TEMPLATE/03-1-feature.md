@@ -1,7 +1,8 @@
 ---
-name: 🧰 Chore issue
-about: 設定変更・依存更新など雑務のイシューテンプレート
-labels: 🧰chore
+name: ✨新機能
+about: 新機能に関するイシューテンプレート
+type: ✨新機能
+labels: ⚙️開発
 assignees: ""
 ---
 
