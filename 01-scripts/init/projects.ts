@@ -9,22 +9,53 @@ const findProject = (owner: string, title: string) => {
   return projects.find((p) => p.title === title);
 };
 
-// 最初から存在するデフォルトのViewの名前を変更する（GraphQLのみ対応）
-const renameDefaultView = (owner: string, projectNumber: number, name: string, filter?: string) => {
+// 最初から存在するデフォルトのViewの名前・レイアウト・フィルターを変更する（GraphQLのみ対応）
+const configureDefaultView = (
+  owner: string,
+  projectNumber: number,
+  view: {name: string; layout: 'TABLE_LAYOUT' | 'BOARD_LAYOUT' | 'ROADMAP_LAYOUT'; filter?: string},
+) => {
   try {
-    const json = gh([
-      'api', 'graphql', '-f', 'o=' + owner, '-F', `n=${projectNumber}`,
+    const id = gh([
+      'api', 'graphql', '-f', `o=${owner}`, '-F', `n=${projectNumber}`,
       '-f', 'query=query($o:String!,$n:Int!){repositoryOwner(login:$o){... on ProjectV2Owner{projectV2(number:$n){views(first:1){nodes{id}}}}}}',
       '--jq', '.data.repositoryOwner.projectV2.views.nodes[0].id',
-    ]);
+    ]).trim();
     gh([
-      'api', 'graphql', '-f', `v=${json.trim()}`, '-f', `n=${name}`,
-      ...(filter === undefined ? [] : ['-f', `f=${filter}`]),
-      '-f', `query=mutation($v:ID!,$n:String!${filter === undefined ? '' : ',$f:String'}){updateProjectV2View(input:{viewId:$v,name:$n${filter === undefined ? '' : ',filter:$f'}}){projectV2View{name}}}`,
+      'api', 'graphql', '-f', `v=${id}`, '-f', `n=${view.name}`, '-f', `l=${view.layout}`,
+      ...(view.filter === undefined ? [] : ['-f', `f=${view.filter}`]),
+      '-f', `query=mutation($v:ID!,$n:String!,$l:ProjectV2ViewLayout${view.filter === undefined ? '' : ',$f:String'}){updateProjectV2View(input:{viewId:$v,name:$n,layout:$l${view.filter === undefined ? '' : ',filter:$f'}}){projectV2View{name}}}`,
     ]);
-    console.log(`renamed default view: ${name}`);
+    console.log(`configured default view: ${view.name} (${view.layout})`);
   } catch {
-    console.warn('failed to rename default view. rename it manually. continue...');
+    console.warn('failed to configure default view. set it manually. continue...');
+  }
+};
+
+const STATUSES = [
+  {name: 'バックログ', color: 'GRAY'},
+  {name: 'タスク', color: 'BLUE'},
+  {name: '着手中', color: 'GREEN'},
+  {name: 'レビュー中', color: 'YELLOW'},
+  {name: '完了', color: 'PURPLE'},
+  {name: '中断', color: 'RED'},
+];
+
+// Statusフィールドの選択肢を置き換える（既存の選択肢は全て上書きされるため、新規作成直後に実行する）
+const configureStatus = (owner: string, projectNumber: number) => {
+  try {
+    const fieldId = gh([
+      'project', 'field-list', String(projectNumber), '--owner', owner, '--format', 'json',
+      '--jq', '.fields[] | select(.name == "Status") | .id',
+    ]).trim();
+    const options = STATUSES.map((s) => `{name:"${s.name}",color:${s.color},description:""}`).join(',');
+    gh([
+      'api', 'graphql', '-f', `f=${fieldId}`,
+      '-f', `query=mutation($f:ID!){updateProjectV2Field(input:{fieldId:$f,singleSelectOptions:[${options}]}){projectV2Field{... on ProjectV2SingleSelectField{name}}}}`,
+    ]);
+    console.log(`configured status: ${STATUSES.map((s) => s.name).join(' / ')}`);
+  } catch {
+    console.warn('failed to configure status. set it manually. continue...');
   }
 };
 
@@ -65,11 +96,12 @@ export const createProject = (owner: string, repository: string) => {
     project = JSON.parse(json) as Project;
     console.log(`created: ${project.url}`);
     // 重複を避けるため、新規作成時のみViewを追加する
+    configureStatus(owner, project.number);
     // ロードマップ作成前に日付フィールドを用意しておく
     createDateFields(owner, project.number, ['開始日', '期限']);
     // ラベル名はmain.tfのgithub_issue_labelsと揃える（カンマ区切りはOR）
-    renameDefaultView(owner, project.number, '開発タスク', 'label:"⚙️開発","🎨デザイン"');
-    createView(owner, project.number, 'ビジネスロードマップ', 'roadmap', 'label:"📊ビジネス"');
+    configureDefaultView(owner, project.number, {name: '開発タスク', layout: 'BOARD_LAYOUT', filter: 'is:open label:"⚙️開発","🎨デザイン"'});
+    createView(owner, project.number, 'ビジネスロードマップ', 'roadmap', 'is:open label:"📊ビジネス"');
     createView(owner, project.number, '全体', 'table');
   }
 
