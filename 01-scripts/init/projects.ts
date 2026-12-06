@@ -10,7 +10,7 @@ const findProject = (owner: string, title: string) => {
 };
 
 // 最初から存在するデフォルトのViewの名前を変更する（GraphQLのみ対応）
-const renameDefaultView = (owner: string, projectNumber: number, name: string) => {
+const renameDefaultView = (owner: string, projectNumber: number, name: string, filter?: string) => {
   try {
     const json = gh([
       'api', 'graphql', '-f', 'o=' + owner, '-F', `n=${projectNumber}`,
@@ -19,7 +19,8 @@ const renameDefaultView = (owner: string, projectNumber: number, name: string) =
     ]);
     gh([
       'api', 'graphql', '-f', `v=${json.trim()}`, '-f', `n=${name}`,
-      '-f', 'query=mutation($v:ID!,$n:String!){updateProjectV2View(input:{viewId:$v,name:$n}){projectV2View{name}}}',
+      ...(filter === undefined ? [] : ['-f', `f=${filter}`]),
+      '-f', `query=mutation($v:ID!,$n:String!${filter === undefined ? '' : ',$f:String'}){updateProjectV2View(input:{viewId:$v,name:$n${filter === undefined ? '' : ',filter:$f'}}){projectV2View{name}}}`,
     ]);
     console.log(`renamed default view: ${name}`);
   } catch {
@@ -28,12 +29,12 @@ const renameDefaultView = (owner: string, projectNumber: number, name: string) =
 };
 
 // ロードマップ形式のViewを追加する（ghコマンドにView作成がないためREST APIを使う）
-const createRoadmapView = (owner: string, projectNumber: number, name: string) => {
+const createRoadmapView = (owner: string, projectNumber: number, name: string, filter?: string) => {
   try {
     const {type} = JSON.parse(gh(['api', `users/${owner}`])) as {type: string};
     // 組織と個人でパスが変わる
     const base = type === 'Organization' ? `orgs/${owner}` : `users/${owner}`;
-    gh(['api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', 'layout=roadmap']);
+    gh(['api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', 'layout=roadmap', ...(filter === undefined ? [] : ['-f', `filter=${filter}`])]);
     console.log(`created view: ${name} (roadmap)`);
   } catch {
     console.warn('failed to create roadmap view. create it manually. continue...');
