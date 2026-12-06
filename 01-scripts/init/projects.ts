@@ -72,12 +72,24 @@ const createDateFields = (owner: string, projectNumber: number, names: string[])
 };
 
 // Viewを追加する（ghコマンドにView作成がないためREST APIを使う）
-const createView = (owner: string, projectNumber: number, name: string, layout: 'table' | 'board' | 'roadmap', filter?: string) => {
+const createView = (owner: string, projectNumber: number, name: string, layout: 'table' | 'board' | 'roadmap', filter?: string, visibleFields?: string[]) => {
   try {
     const {type} = JSON.parse(gh(['api', `users/${owner}`])) as {type: string};
     // 組織と個人でパスが変わる
     const base = type === 'Organization' ? `orgs/${owner}` : `users/${owner}`;
-    gh(['api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', `layout=${layout}`, ...(filter === undefined ? [] : ['-f', `filter=${filter}`])]);
+    // 表示フィールドは名前で指定し、IDに変換して渡す（Titleは常に表示される）
+    const fieldIds = visibleFields === undefined
+      ? []
+      : (JSON.parse(gh(['api', `${base}/projectsV2/${projectNumber}/fields`])) as {id: number; name: string}[])
+        .filter((f) => visibleFields.includes(f.name))
+        // 指定した並び順を保つ
+        .sort((a, b) => visibleFields.indexOf(a.name) - visibleFields.indexOf(b.name))
+        .map((f) => f.id);
+    gh([
+      'api', '-X', 'POST', `${base}/projectsV2/${projectNumber}/views`, '-f', `name=${name}`, '-f', `layout=${layout}`,
+      ...(filter === undefined ? [] : ['-f', `filter=${filter}`]),
+      ...fieldIds.flatMap((id) => ['-F', `visible_fields[]=${id}`]),
+    ]);
     console.log(`created view: ${name} (${layout})`);
   } catch {
     console.warn(`failed to create view: ${name}. create it manually. continue...`);
@@ -102,7 +114,7 @@ export const createProject = (owner: string, repository: string) => {
     // ラベル名はmain.tfのgithub_issue_labelsと揃える（カンマ区切りはOR）
     configureDefaultView(owner, project.number, {name: '開発タスク', layout: 'BOARD_LAYOUT', filter: 'is:open label:"⚙️開発","🎨デザイン"'});
     createView(owner, project.number, 'ビジネスロードマップ', 'roadmap', 'is:open label:"📊ビジネス"');
-    createView(owner, project.number, '全体', 'table');
+    createView(owner, project.number, '全体', 'table', undefined, ['Labels', 'Status', '開始日', '期限', 'Assignees']);
   }
 
   // 紐づけないとリポジトリのProjectsタブに出てこない
