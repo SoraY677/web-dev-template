@@ -85,7 +85,7 @@ mise run test:arg <target-directory>
 ## リリース手順
 
 - リポジトリのGitHubActionsから `Release` ワークフローを実行してリリース
-  - https://github.com/SoraY677/<対象リポジトリ名>/actions/workflows/release.yml
+  - [`./actions/workflows/release.yml`](./actions/workflows/release.yml)
   - バージョンは `vX.X.X` 形式
     - 先頭 `v?.x.x`: メジャーアップデート / 互換性のない大幅な変更(APIの変更、既存機能が動かなくなる修正など)
     - 中間 `vx.?.x`: マイナーアップデート / 後方互換性がある機能追加(新しい機能の追加、非推奨機能の追加など)
