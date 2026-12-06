@@ -1,0 +1,44 @@
+{
+  "Doc front matter": {
+    "scope": "markdown",
+    "prefix": "/prefix",
+    "description": "ドキュメント先頭のタイトル(front matter)",
+    "body": ["-----", "title: ${1:(タイトル)}", "about: ${2:(概要)}", "-----", "", "<div align=center>", "", "# ${1:(タイトル)}", "", "</div>", "", "$0"]
+  },
+  "Table": {
+    "scope": "markdown",
+    "prefix": "/table",
+    "description": "表",
+    "body": ["| ${1:項目1} | ${2:項目2} |", "| --- | --- |", "| ${3} | ${4} |", "$0"]
+  },
+  "Code block": {
+    "scope": "markdown",
+    "prefix": "/code",
+    "description": "コードブロック",
+    "body": ["```$1", "$2", "```", "$0"]
+  },
+  "Mermaid": {
+    "scope": "markdown",
+    "prefix": "/mermaid",
+    "description": "Mermaid 図",
+    "body": ["```mermaid", "${1:flowchart TD}", "  $2", "```", "$0"]
+  },
+  "Checklist": {
+    "scope": "markdown",
+    "prefix": "/todo",
+    "description": "チェックリスト",
+    "body": ["- [ ] ${1:タスク1}", "- [ ] ${2:タスク2}", "$0"]
+  },
+  "Image": {
+    "scope": "markdown",
+    "prefix": "/img",
+    "description": "画像 (resources フォルダ)",
+    "body": ["![$1]($2)"]
+  },
+  "Alert": {
+    "scope": "markdown",
+    "prefix": "/alert",
+    "description": "GitHub アラート (NOTE / TIP / IMPORTANT / WARNING / CAUTION)",
+    "body": ["> [!${1|NOTE,TIP,IMPORTANT,WARNING,CAUTION|}]", "> ${2:内容}", "$0"]
+  }
+}
