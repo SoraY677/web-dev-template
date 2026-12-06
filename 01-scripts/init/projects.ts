@@ -28,6 +28,18 @@ const renameDefaultView = (owner: string, projectNumber: number, name: string, f
   }
 };
 
+// 日付フィールドを追加する（ロードマップの横軸に使う）
+const createDateFields = (owner: string, projectNumber: number, names: string[]) => {
+  for (const name of names) {
+    try {
+      gh(['project', 'field-create', String(projectNumber), '--owner', owner, '--name', name, '--data-type', 'DATE', '--format', 'json', '--jq', '.id']);
+      console.log(`created field: ${name} (date)`);
+    } catch {
+      console.warn(`failed to create field: ${name}. create it manually. continue...`);
+    }
+  }
+};
+
 // Viewを追加する（ghコマンドにView作成がないためREST APIを使う）
 const createView = (owner: string, projectNumber: number, name: string, layout: 'table' | 'board' | 'roadmap', filter?: string) => {
   try {
@@ -53,6 +65,8 @@ export const createProject = (owner: string, repository: string) => {
     project = JSON.parse(json) as Project;
     console.log(`created: ${project.url}`);
     // 重複を避けるため、新規作成時のみViewを追加する
+    // ロードマップ作成前に日付フィールドを用意しておく
+    createDateFields(owner, project.number, ['開始日', '期限']);
     // ラベル名はmain.tfのgithub_issue_labelsと揃える（カンマ区切りはOR）
     renameDefaultView(owner, project.number, '開発タスク', 'label:"⚙️開発","🎨デザイン"');
     createView(owner, project.number, 'ビジネスロードマップ', 'roadmap', 'label:"📊ビジネス"');
