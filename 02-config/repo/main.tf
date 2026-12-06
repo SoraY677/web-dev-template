@@ -20,13 +20,13 @@ resource "github_issue_labels" "this" {
   }
 
   label {
-    name  = "⚙️開発"
-    color = "00a381"
+    name  = "🎨デザイン"
+    color = "9d5b8b"
   }
 
   label {
-    name  = "🎨デザイン"
-    color = "9d5b8b"
+    name  = "⚙️開発"
+    color = "00a381"
   }
 
   label {
