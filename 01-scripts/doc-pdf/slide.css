@@ -1,0 +1,53 @@
+/* @theme doc-slide */
+
+/* md -> スライド pdf 出力用のテーマ（Marp の default テーマを拡張） */
+@import 'default';
+
+section {
+  padding: 56px 72px;
+  font-family:
+    'Noto Sans JP', 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 24px;
+  line-height: 1.6;
+  align-content: start; /* default テーマは上下中央寄せなので上寄せにする */
+}
+
+h1 {
+  font-size: 48px;
+}
+
+h2 {
+  font-size: 36px;
+  padding-bottom: 0.2em;
+  border-bottom: 2px solid #ddd;
+}
+
+h3 {
+  font-size: 30px;
+}
+
+/* 表は行数が多くなりがちなので詰め気味にする */
+table {
+  font-size: 18px;
+}
+
+th,
+td {
+  padding: 4px 12px;
+}
+
+/* <details> の summary は見出しとして表示する */
+summary {
+  font-weight: bold;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 表紙（h1 のあるスライド） */
+section:has(> h1),
+section:has(> div > h1) {
+  align-content: center;
+}

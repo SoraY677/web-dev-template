@@ -32,6 +32,14 @@ run = "docker compose exec app npm run test"
 [tasks."test:arg"]
 run = "docker compose exec app npm run test --prefix"
 
+[tasks."doc:pdf"]
+description = "指定した Markdown を PDF 出力する"
+run = "docker compose exec app npm run doc:pdf --"
+
+[tasks."doc:slide"]
+description = "指定した Markdown をプレゼンテーション形式の PDF で出力する"
+run = "docker compose exec app npm run doc:slide --"
+
 [tasks.shell]
 run = "docker compose exec app sh"
 
