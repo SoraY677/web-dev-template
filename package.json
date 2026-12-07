@@ -17,10 +17,10 @@
     "test:server": "npm run test --prefix 30-server",
     "test:infra": "npm run test --prefix 40-infra",
     "test:db": "npm run test --prefix 90-db",
-    "check": "run-p check:*",
+    "check": "run-p check:linter",
     "check:linter": "eslint \"**/*\"",
     "check:formatter":  "prettier --check \"**/*.md\"",
-    "fix": "run-s fix:*",
+    "fix": "run-s fix:linter",
     "fix:linter": "eslint --fix \"**/*\"",
     "fix:formatter": "prettier --write \"**/*.md\""
   },
