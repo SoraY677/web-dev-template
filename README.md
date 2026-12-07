@@ -76,6 +76,32 @@ mise run test:arg <target-directory>
 # ex: `mise run test:arg 10-common`
 ```
 
+<details>
+
+<summary>その他ツール</summary>
+
+#### ドキュメントのPDF出力
+
+指定した Markdown と同じ場所に PDF として出力
+
+- ページ形式出力
+
+```sh
+mise run doc:pdf <markdown-file>...
+
+# ex: `mise run doc:pdf 00-doc/doc/business-proposal.md`
+```
+
+- スライド形式出力
+
+```sh
+mise run doc:slide <markdown-file>...
+
+# ex: `mise run doc:slide 00-doc/doc/business-proposal.md`
+```
+
+</details>
+
 ## ローカルURL
 
 |      画面名称      | URL                           |
