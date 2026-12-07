@@ -11,6 +11,7 @@
     "dev:db": "npm run dev --prefix 90-db",
     "migrate:ready": "npm run migrate:ready --prefix 90-db",
     "migrate:run": "npm run migrate:run --prefix 90-db",
+    "doc:pdf": "tsx 01-scripts/doc-pdf/index.ts",
     "test": "run-p test:*",
     "test:common": "npm run test --prefix 10-common",
     "test:client": "npm run test --prefix 20-client",
@@ -19,7 +20,7 @@
     "test:db": "npm run test --prefix 90-db",
     "check": "run-p check:*",
     "check:linter": "eslint \"**/*\"",
-    "check:formatter":  "prettier --check \"**/*.md\"",
+    "check:formatter": "prettier --check \"**/*.md\"",
     "fix": "run-s fix:*",
     "fix:linter": "eslint --fix \"**/*\"",
     "fix:formatter": "prettier --write \"**/*.md\""
@@ -45,6 +46,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-import": "^2.32.0",
     "globals": "^17.14.0",
+    "md-to-pdf": "^5.2.5",
     "prettier": "^3.10.1",
     "typescript-eslint": "^8.72.1"
   }
