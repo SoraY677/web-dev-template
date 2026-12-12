@@ -4,6 +4,21 @@
 
 </div>
 
+## ディレクトリ構成
+
+| ディレクトリ | 内容                                     |
+| ------------ | ---------------------------------------- |
+| `00-doc`     | [ドキュメント関連](./00-doc/)            |
+| `01-scripts` | [開発用スクリプト](./01-scripts/)        |
+| `02-config`  | [設定](./02-config/)                     |
+| `10-common`  | [クライアント・サーバ共通](./10-common/) |
+| `20-client`  | [クライアント](./20-client/)             |
+| `30-server`  | [サーバ](./30-server/)                   |
+| `40-infra`   | [インフラ](./40-infra/)                  |
+| `90-db`      | [DB](./90-db/)                           |
+
+領域ごとの詳細なドキュメントは各ディレクトリ配下を確認
+
 ## セットアップ手順
 
 ### ツール群
@@ -80,25 +95,7 @@ mise run test:arg <target-directory>
 
 <summary>その他ツール</summary>
 
-#### ドキュメントのPDF出力
-
-指定した Markdown と同じ場所に PDF として出力
-
-- ページ形式出力
-
-```sh
-mise run doc:pdf <markdown-file>...
-
-# ex: `mise run doc:pdf 00-doc/doc/business-proposal.md`
-```
-
-- スライド形式出力
-
-```sh
-mise run doc:slide <markdown-file>...
-
-# ex: `mise run doc:slide 00-doc/doc/business-proposal.md`
-```
+- [ドキュメントのPDF出力](./01-scripts/doc-pdf/README.md)
 
 </details>
 
@@ -116,3 +113,15 @@ mise run doc:slide <markdown-file>...
     - 先頭 `v?.x.x`: メジャーアップデート / 互換性のない大幅な変更(APIの変更、既存機能が動かなくなる修正など)
     - 中間 `vx.?.x`: マイナーアップデート / 後方互換性がある機能追加(新しい機能の追加、非推奨機能の追加など)
     - 末尾 `vx.x.?`: パッチアップデート / 後方互換性があるバグ修正(不具合の修正、軽微なパフォーマンス改善など)
+
+<details>
+<<details>
+
+<summary>AIエージェント・スキルについて</summary>
+
+- エージェント向けの入口は [AGENTS.md](./AGENTS.md)（`CLAUDE.md` はシンボリックリンク）
+- スキルは `.agents/skills/<スキル名>/SKILL.md` に置き、中身はドキュメントへのシンボリックリンクとし、内容は直接記載しない
+  - 人間と AI が同じドキュメントを読むため、スキル自体には情報を書かない
+  - リンク先ドキュメントのプレフィックスに `description`（いつ読む資料か）を書く
+
+</details>
