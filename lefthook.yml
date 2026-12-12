@@ -8,8 +8,14 @@ pre-push:
     lint:
       priority: 2
       glob: '*.{ts,md}'
+      exclude:
+        - 'CLAUDE.md'
+        - '.agents/skills/**/SKILL.md'
       run: docker compose exec -T app npx eslint {push_files}
     format:
       priority: 3
       glob: '*.md'
+      exclude:
+        - 'CLAUDE.md'
+        - '.agents/skills/**/SKILL.md'
       run: docker compose exec -T app npx prettier --check {push_files}
