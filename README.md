@@ -122,7 +122,6 @@ mise run test:arg <target-directory>
     - 末尾 `vx.x.?`: パッチアップデート / 後方互換性があるバグ修正(不具合の修正、軽微なパフォーマンス改善など)
 
 <details>
-<<details>
 
 <summary>AIエージェント・スキルについて</summary>
 
