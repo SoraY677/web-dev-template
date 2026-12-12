@@ -3,7 +3,7 @@
     "scope": "markdown",
     "prefix": "/prefix",
     "description": "ドキュメント先頭のタイトル(front matter)",
-    "body": ["-----", "title: ${1:(タイトル)}", "about: ${2:(概要)}", "tag: ${3|ビジネス,開発,デザイン,その他|}", "-----", "", "<div align=center>", "", "# ${1:(タイトル)}", "", "</div>", "", "$0"]
+    "body": ["---", "title: ${1:(タイトル)}", "about: ${2:(概要)}", "tag: ${3|ビジネス,開発,デザイン,その他|}", "---", "", "<div align=center>", "", "# ${1:(タイトル)}", "", "</div>", "", "$0"]
   },
   "Table": {
     "scope": "markdown",
