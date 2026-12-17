@@ -26,6 +26,7 @@ Terraform（[GitHub Provider](https://registry.terraform.io/providers/integratio
 | デフォルトブランチ | `develop`                                                    |
 | Issue ラベル       | 📊ビジネス / 🎨デザイン / ⚙️開発 / 📝その他                  |
 | 脆弱性アラート     | 依存パッケージの脆弱性アラートを有効                         |
+| セキュリティ更新   | 脆弱性を修正する Dependabot の PR 自動作成を有効             |
 
 > [!NOTE]
 > Projects と Issue Type の作成は Terraform 外（[01-scripts/init](../../01-scripts/init/)）で対応
