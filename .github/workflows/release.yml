@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "リリースタグ (例: v2.1.0)。空欄の場合は最新タグのマイナーバージョンを上げる (例: v2.0.0 -> v2.1.0)"
+        description: "リリースタグ (例: v2.1.0)。空欄の場合は最新タグのマイナーバージョンを上げる"
         required: false
         type: string
 
