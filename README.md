@@ -22,6 +22,8 @@ tag: 開発
 
 ## セットアップ手順
 
+- Issue・ブランチ・PR などの開発ルールは [CONTRIBUTING.md](./CONTRIBUTING.md) を確認
+
 ### ツール群
 
 - mise(`v2026.7.0`): https://mise.jdx.dev/getting-started.html
