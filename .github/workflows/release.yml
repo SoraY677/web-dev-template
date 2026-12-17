@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "リリースタグ (例: v0.0.1)"
-        required: true
+        description: "リリースタグ (例: v2.1.0)。空欄の場合は最新タグのマイナーバージョンを上げる (例: v2.0.0 -> v2.1.0)"
+        required: false
         type: string
 
 permissions:
@@ -15,33 +15,48 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate tag
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::タグの形式が不正です: '$TAG' (例: v0.0.1)"
-            exit 1
-          fi
-
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: true
 
-      - name: Check tag does not exist
+      - name: Decide tag
+        id: tag
         env:
-          TAG: ${{ inputs.tag }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "::error::タグ '$TAG' は既に存在します"
-            exit 1
+          SEMVER='^v([0-9]+)\.([0-9]+)\.([0-9]+)$'
+
+          # vX.X.X 形式のタグのうち最も大きいもの（タグがなければ v0.0.0 とみなす）
+          LATEST=$(git tag --list 'v*' | grep -E "$SEMVER" | sort -V | tail -n 1)
+          LATEST=${LATEST:-v0.0.0}
+          echo "最新タグ: $LATEST"
+
+          if [[ -z "$INPUT_TAG" ]]; then
+            # 指定なし: マイナーバージョンを上げ、パッチを 0 に戻す
+            [[ "$LATEST" =~ $SEMVER ]]
+            TAG="v${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0"
+          else
+            # 指定あり: 形式を確認し、最新タグより大きい場合のみ許可する
+            TAG="$INPUT_TAG"
+            if [[ ! "$TAG" =~ $SEMVER ]]; then
+              echo "::error::タグの形式が不正です: '$TAG' (例: v0.0.1)"
+              exit 1
+            fi
+            if [[ "$TAG" == "$LATEST" ]] || [[ "$(printf '%s\n' "$LATEST" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]]; then
+              echo "::error::タグ '$TAG' は最新タグ '$LATEST' 以下のため作成できません"
+              exit 1
+            fi
           fi
+
+          echo "リリースタグ: $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
           gh release create "$TAG" \
             --target "$(git rev-parse HEAD)" \
