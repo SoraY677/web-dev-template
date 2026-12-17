@@ -28,6 +28,7 @@ jobs:
       - name: Decide tag
         id: tag
         env:
+          GH_TOKEN: ${{ github.token }}
           INPUT_TAG: ${{ inputs.tag }}
           INPUT_COMMITS: ${{ inputs.commits }}
         run: |
@@ -38,17 +39,27 @@ jobs:
           if [[ ${#COMMITS[@]} -gt 0 ]]; then MODE=hotfix; else MODE=normal; fi
           echo "モード: $MODE"
 
-          # vX.X.X 形式のタグのうち最も大きいもの（タグがなければ v0.0.0 とみなす）
-          LATEST=$(git tag --list 'v*' | grep -E "$SEMVER" | sort -V | tail -n 1)
-          if [[ -z "$LATEST" && "$MODE" == hotfix ]]; then
-            echo "::error::hotfix の土台となるタグがありません"
+          # vX.X.X 形式のタグのうち最も大きいもの（新しいタグはこれより大きくする）
+          MAX=$(git tag --list 'v*' | grep -E "$SEMVER" | sort -V | tail -n 1)
+          MAX=${MAX:-v0.0.0}
+
+          # Latest のリリースのタグ（自動採番と hotfix の土台に使う）
+          LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [[ -z "$LATEST" ]]; then
+            if [[ "$MODE" == hotfix ]]; then
+              echo "::error::hotfix の土台となる Latest のリリースがありません"
+              exit 1
+            fi
+            LATEST=$MAX
+          fi
+          if [[ ! "$LATEST" =~ $SEMVER ]]; then
+            echo "::error::Latest のリリースのタグ '$LATEST' が vX.X.X 形式ではありません"
             exit 1
           fi
-          LATEST=${LATEST:-v0.0.0}
-          echo "最新タグ: $LATEST"
+          echo "Latest: $LATEST / 最大のタグ: $MAX"
 
           if [[ -z "$INPUT_TAG" ]]; then
-            # 指定なし: 通常はマイナー、hotfix はパッチを上げる
+            # 指定なし: Latest から、通常はマイナー、hotfix はパッチを上げる
             [[ "$LATEST" =~ $SEMVER ]]
             if [[ "$MODE" == hotfix ]]; then
               TAG="v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
@@ -56,16 +67,17 @@ jobs:
               TAG="v${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0"
             fi
           else
-            # 指定あり: 形式を確認し、最新タグより大きい場合のみ許可する
             TAG="$INPUT_TAG"
             if [[ ! "$TAG" =~ $SEMVER ]]; then
               echo "::error::タグの形式が不正です: '$TAG' (例: v0.0.1)"
               exit 1
             fi
-            if [[ "$TAG" == "$LATEST" ]] || [[ "$(printf '%s\n' "$LATEST" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]]; then
-              echo "::error::タグ '$TAG' は最新タグ '$LATEST' 以下のため作成できません"
-              exit 1
-            fi
+          fi
+
+          # 自動採番・指定どちらも、既存のタグより大きい場合のみ許可する
+          if [[ "$TAG" == "$MAX" ]] || [[ "$(printf '%s\n' "$MAX" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]]; then
+            echo "::error::タグ '$TAG' は既存の最大のタグ '$MAX' 以下のため作成できません"
+            exit 1
           fi
 
           echo "リリースタグ: $TAG"
