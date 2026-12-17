@@ -25,6 +25,7 @@ tag: 開発
 ### ツール群
 
 - mise(`v2026.7.0`): https://mise.jdx.dev/getting-started.html
+- OrbStack(`v2.2.5`): https://docs.orbstack.dev/install
 
 ### 実行コマンド
 
@@ -50,7 +51,7 @@ mise init
 
 </details>
 
-#### ローカルサーバ起動
+#### ローカル開発時
 
 ```sh
 mise run dev
