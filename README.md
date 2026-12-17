@@ -1,15 +1,9 @@
 ---
-title: Web Develop TEMPLATE
+title: -
 description: プロジェクト開発全体に関する基本情報。詳細な情報は各機能別ディレクトリ直下の `README.md` を参照
 
 tag: 開発
 ---
-
-<div align=center>
-
-# Web Develop TEMPLATE
-
-</div>
 
 ## 機能別ディレクトリ構成
 
