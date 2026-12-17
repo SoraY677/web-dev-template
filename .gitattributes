@@ -1,0 +1,17 @@
+# 改行コードを LF に統一する
+* text=auto eol=lf
+
+# バイナリ（改行変換・差分表示をしない）
+*.pen binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+
+# 自動生成ファイル
+package-lock.json linguist-generated=true
+.terraform.lock.hcl linguist-generated=true
