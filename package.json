@@ -43,13 +43,13 @@
     "@eslint/markdown": "^9.0.0",
     "@marp-team/marp-cli": "^4.5.1",
     "@stylistic/eslint-plugin": "^5.10.0",
-    "@typescript-eslint/parser": "^8.72.1",
+    "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-import": "^2.32.0",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "md-to-pdf": "^5.2.5",
-    "prettier": "^3.10.1",
-    "typescript-eslint": "^8.72.1"
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.75.0"
   }
 }
