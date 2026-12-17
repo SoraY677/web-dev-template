@@ -66,6 +66,8 @@ resource "github_repository" "this" {
 
   lifecycle {
     prevent_destroy = true
+    # テンプレートリポジトリかどうかは手動で設定する（テンプレート本体のみ有効にするため）
+    ignore_changes = [is_template]
   }
 }
 
