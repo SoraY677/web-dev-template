@@ -1,15 +1,9 @@
 ---
-title: Web Develop TEMPLATE
+title: -
 description: プロジェクト開発全体に関する基本情報。詳細な情報は各機能別ディレクトリ直下の `README.md` を参照
 
 tag: 開発
 ---
-
-<div align=center>
-
-# Web Develop TEMPLATE
-
-</div>
 
 ## 機能別ディレクトリ構成
 
@@ -28,9 +22,12 @@ tag: 開発
 
 ## セットアップ手順
 
+- Issue・ブランチ・PR などの開発ルールは [CONTRIBUTING.md](./CONTRIBUTING.md) を確認
+
 ### ツール群
 
 - mise(`v2026.7.0`): https://mise.jdx.dev/getting-started.html
+- OrbStack(`v2.2.5`): https://docs.orbstack.dev/install
 
 ### 実行コマンド
 
@@ -56,7 +53,7 @@ mise init
 
 </details>
 
-#### ローカルサーバ起動
+#### ローカル開発時
 
 ```sh
 mise run dev
@@ -116,6 +113,14 @@ mise run test:arg <target-directory>
 
 - リポジトリのGitHubActionsから `Release` ワークフローを実行してリリース
   - `./actions/workflows/release.yml`
+  - タグを空欄にすると、Latest のリリースのタグから自動で上げる
+    - 通常: マイナーバージョン（例: `v2.0.0` → `v2.1.0`）
+    - hotfix: パッチバージョン（例: `v2.1.0` → `v2.1.1`）
+  - 自動・指定どちらも、既存のタグより大きいバージョンのみ作成できる
+  - hotfix: コミット ID を指定すると、Latest のリリースのタグにそのコミットだけを cherry-pick してリリースする
+    - 複数指定する場合は空白（全角・半角どちらも可）で区切る。指定順に適用する
+    - 適用前に全コミットを確認し、コンフリクト・存在しないコミット・Latest に含まれ済みのコミットがあればリリースせずに中断する
+    - コンフリクトで中断した場合は [hotfix リリースのコンフリクト対応](./00-doc/doc/develop/release-hotfix.md) の手順で対応する
   - バージョンは `vX.X.X` 形式
     - 先頭 `v?.x.x`: メジャーアップデート / 互換性のない大幅な変更(APIの変更、既存機能が動かなくなる修正など)
     - 中間 `vx.?.x`: マイナーアップデート / 後方互換性がある機能追加(新しい機能の追加、非推奨機能の追加など)
