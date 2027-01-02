@@ -1,6 +1,11 @@
 name: Static Tests
 
 on:
+  # ベースブランチでも実行し、各 PR から使える npm キャッシュを作っておく
+  push:
+    branches:
+      - develop
+      - release/**
   pull_request:
     types:
       - opened
@@ -18,7 +23,7 @@ concurrency:
 jobs:
   static-tests:
     name: Static Tests
-    if: github.event.pull_request.draft == false
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
 
     steps:
@@ -32,7 +37,10 @@ jobs:
           cache: npm
 
       - name: Install
-        run: npm ci
+        run: npm ci --no-audit --no-fund
+        env:
+          # Lint に Chrome は不要なため、puppeteer の Chrome ダウンロードを止める
+          PUPPETEER_SKIP_DOWNLOAD: "true"
 
       - name: Lint
         run: npm run check

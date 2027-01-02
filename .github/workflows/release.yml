@@ -4,8 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "リリースタグ (例: v0.0.1)"
-        required: true
+        description: "リリースタグ (例: v2.1.0)。空欄の場合は最新タグから自動で上げる（通常: マイナー / hotfix: パッチ）"
+        required: false
+        type: string
+      commits:
+        description: "hotfix の場合のみ: 最新タグに cherry-pick するコミット ID（空白区切りで複数可・指定順に適用）"
+        required: false
         type: string
 
 permissions:
@@ -15,36 +19,122 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate tag
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::タグの形式が不正です: '$TAG' (例: v0.0.1)"
-            exit 1
-          fi
-
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: true
 
-      - name: Check tag does not exist
+      - name: Decide tag
+        id: tag
         env:
-          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_COMMITS: ${{ inputs.commits }}
         run: |
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "::error::タグ '$TAG' は既に存在します"
+          SEMVER='^v([0-9]+)\.([0-9]+)\.([0-9]+)$'
+
+          # コミット ID を全角・半角の空白（改行・タブ含む）で分割する
+          read -ra COMMITS <<< "$(printf '%s' "$INPUT_COMMITS" | LC_ALL=C sed 's/\xe3\x80\x80/ /g' | tr '\t\n' '  ')"
+          if [[ ${#COMMITS[@]} -gt 0 ]]; then MODE=hotfix; else MODE=normal; fi
+          echo "モード: $MODE"
+
+          # vX.X.X 形式のタグのうち最も大きいもの（新しいタグはこれより大きくする）
+          MAX=$(git tag --list 'v*' | grep -E "$SEMVER" | sort -V | tail -n 1)
+          MAX=${MAX:-v0.0.0}
+
+          # Latest のリリースのタグ（自動採番と hotfix の土台に使う）
+          LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [[ -z "$LATEST" ]]; then
+            if [[ "$MODE" == hotfix ]]; then
+              echo "::error::hotfix の土台となる Latest のリリースがありません"
+              exit 1
+            fi
+            LATEST=$MAX
+          fi
+          if [[ ! "$LATEST" =~ $SEMVER ]]; then
+            echo "::error::Latest のリリースのタグ '$LATEST' が vX.X.X 形式ではありません"
             exit 1
           fi
+          echo "Latest: $LATEST / 最大のタグ: $MAX"
+
+          if [[ -z "$INPUT_TAG" ]]; then
+            # 指定なし: Latest から、通常はマイナー、hotfix はパッチを上げる
+            [[ "$LATEST" =~ $SEMVER ]]
+            if [[ "$MODE" == hotfix ]]; then
+              TAG="v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+            else
+              TAG="v${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0"
+            fi
+          else
+            TAG="$INPUT_TAG"
+            if [[ ! "$TAG" =~ $SEMVER ]]; then
+              echo "::error::タグの形式が不正です: '$TAG' (例: v0.0.1)"
+              exit 1
+            fi
+          fi
+
+          # 自動採番・指定どちらも、既存のタグより大きい場合のみ許可する
+          if [[ "$TAG" == "$MAX" ]] || [[ "$(printf '%s\n' "$MAX" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]]; then
+            echo "::error::タグ '$TAG' は既存の最大のタグ '$MAX' 以下のため作成できません"
+            exit 1
+          fi
+
+          echo "リリースタグ: $TAG"
+          {
+            echo "tag=$TAG"
+            echo "latest=$LATEST"
+            echo "mode=$MODE"
+            echo "commits=${COMMITS[*]}"
+          } >> "$GITHUB_OUTPUT"
+
+      # タグ・リリースを作る前に、全コミットの cherry-pick が通ることを確認する
+      - name: Cherry-pick hotfix commits
+        if: steps.tag.outputs.mode == 'hotfix'
+        env:
+          LATEST: ${{ steps.tag.outputs.latest }}
+          COMMITS: ${{ steps.tag.outputs.commits }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --detach "$LATEST"
+
+          # 先に全コミットの存在・内容を確認する
+          for c in $COMMITS; do
+            if ! git rev-parse -q --verify "$c^{commit}" >/dev/null; then
+              echo "::error::コミット '$c' が見つかりません"
+              exit 1
+            fi
+            if git merge-base --is-ancestor "$c" "$LATEST"; then
+              echo "::error::コミット '$c' は既に $LATEST に含まれています"
+              exit 1
+            fi
+            if [[ $(git rev-list --parents -n 1 "$c" | wc -w) -gt 2 ]]; then
+              echo "::error::コミット '$c' はマージコミットのため cherry-pick できません"
+              exit 1
+            fi
+          done
+
+          # 指定順に適用し、コンフリクトしたら中断する（この時点ではまだ何も push していない）
+          for c in $COMMITS; do
+            if ! git cherry-pick -x "$c"; then
+              echo "::error::コミット '$c' の cherry-pick でコンフリクトが発生しました: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+              git cherry-pick --abort
+              exit 1
+            fi
+            echo "適用: $(git log -1 --format='%h %s')"
+          done
 
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
+          # hotfix の cherry-pick 結果は GitHub 上にないため、タグごと push してからリリースを作成する
+          git tag "$TAG" HEAD
+          git push origin "refs/tags/$TAG"
           gh release create "$TAG" \
-            --target "$(git rev-parse HEAD)" \
+            --verify-tag \
             --title "$TAG" \
             --generate-notes \
             --latest

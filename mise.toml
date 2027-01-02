@@ -16,7 +16,24 @@ env = {
 }
 run = "npx tsx 01-scripts/init/index.ts"
 
+[tasks.orbstack]
+description = "OrbStack の起動を試みる（Docker 起動済み・OrbStack 未導入なら何もしない）"
+run = '''
+docker info >/dev/null 2>&1 && exit 0
+if ! command -v orb >/dev/null 2>&1; then
+  echo "OrbStack が見つからないため起動をスキップします"
+  exit 0
+fi
+orb start
+for _ in $(seq 1 30); do
+  docker info >/dev/null 2>&1 && exit 0
+  sleep 2
+done
+echo "Docker の起動を確認できませんでした"
+'''
+
 [tasks.dev]
+depends = ["orbstack"]
 run = "docker compose up -d --build --wait"
 depends_post = ["migrate-run"]
 

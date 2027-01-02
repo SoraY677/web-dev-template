@@ -40,6 +40,12 @@ resource "github_branch_default" "this" {
   branch     = "develop"
 }
 
+# テンプレートから作成済みのリポジトリを管理対象に取り込む（新規作成はしない）
+import {
+  to = github_repository.this
+  id = var.github_repository
+}
+
 resource "github_repository" "this" {
   name = var.github_repository
 
@@ -60,6 +66,8 @@ resource "github_repository" "this" {
 
   lifecycle {
     prevent_destroy = true
+    # テンプレートリポジトリかどうかは手動で設定する（テンプレート本体のみ有効にするため）
+    ignore_changes = [is_template]
   }
 }
 
@@ -67,6 +75,14 @@ resource "github_repository" "this" {
 resource "github_repository_vulnerability_alerts" "this" {
   repository = github_repository.this.name
   enabled    = true
+}
+
+# 脆弱性のある依存パッケージを更新する PR を Dependabot が自動作成する
+resource "github_repository_dependabot_security_updates" "this" {
+  repository = github_repository.this.name
+  enabled    = true
+
+  depends_on = [github_repository_vulnerability_alerts.this]
 }
 
 # 以下は別対応

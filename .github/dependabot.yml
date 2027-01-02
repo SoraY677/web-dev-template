@@ -1,0 +1,59 @@
+# Dependabot によるバージョン更新の設定
+# https://docs.github.com/ja/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  # npm（workspaces のため、ルートの package-lock.json で全パッケージを管理）
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # サプライチェーン攻撃対策（mise の minimum_release_age と同じ）
+    labels:
+      - ⚙️開発
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  # コンテナのベースイメージ（メジャーは mise・CI の Node.js と揃えて手動で上げる）
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /90-db
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels:
+      - ⚙️開発
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # GitHub Actions のアクション
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels:
+      - ⚙️開発
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Terraform のプロバイダ
+  - package-ecosystem: terraform
+    directory: /02-config/repo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels:
+      - ⚙️開発
