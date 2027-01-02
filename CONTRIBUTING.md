@@ -77,6 +77,26 @@ tag: 開発
 - Draft 以外の PR では CI（Static Tests）が実行される。CI が通ってからマージする
 - マージ後、作業ブランチは自動で削除される
 
+## レビュー
+
+観点は [REVIEW.md](./REVIEW.md) に従う
+
+Claude Code では、PR の有無に応じて以下を実行する
+
+- PR がある場合: 指摘を PR の該当行に直接コメントする
+
+```text
+/code-review <PR番号> --comment
+```
+
+- PR がない場合: マージ先の `release/vX.X.X` との差分を対象にし、指摘はセッション内で確認する
+
+```text
+/code-review origin/release/vX.X.X...HEAD
+```
+
+- `/code-review` が読む `REVIEW.md` は、`origin` のデフォルトブランチ（`develop`）にあるもの。変更は `develop` に入り、fetch した後に反映される
+
 ## 依存パッケージの更新
 
 [Dependabot](./.github/dependabot.yml) が週 1 回、更新の PR を作成する
