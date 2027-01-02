@@ -1,1 +1,5 @@
 node_modules
+
+# シンボリックリンク
+CLAUDE.md
+.agents/skills/*/SKILL.md
