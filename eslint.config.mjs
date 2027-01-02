@@ -4,7 +4,6 @@ import tsParser from '@typescript-eslint/parser'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
-import importPlugin from 'eslint-plugin-import'
 import prettierConfig from 'eslint-config-prettier'
 import markdown from '@eslint/markdown'
 
@@ -21,7 +20,6 @@ export default defineConfig([
     ],
     plugins: {
       '@stylistic': stylisticPlugin,
-      'import': importPlugin,
     },
     languageOptions: {
       parser: tsParser,
